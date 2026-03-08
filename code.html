@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Invest Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #1d1d1f;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-radius: 24px;
+            padding: 24px 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            margin-bottom: 32px;
+            position: sticky;
+            top: 24px;
+            z-index: 100;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #007aff, #5856d6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+            text-align: center;
+        }
+
+        /* Apple-style Auth Overlay */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(25px) saturate(150%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .auth-modal {
+            background: rgba(255, 255, 255, 1);
+            backdrop-filter: blur(40px) saturate(180%);
+            border-radius: 28px;
+            padding: 48px 48px 36px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 
+                0 70px 100px -30px rgba(0,0,0,0.3),
+                0 25px 50px -12px rgba(0,0,0,0.25),
+                inset 0 1px 0 rgba(255,255,255,0.6);
+            animation: modalSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-modal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        }
+
+        @keyframes modalSlideIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0.95) translateY(40px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1) translateY(0); 
+            }
+        }
+
+        .auth-title {
+            font-size: 32px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 8px;
+            color: #1d1d1f;
+            letter-spacing: -0.02em;
+        }
+
+        .auth-subtitle {
+            font-size: 17px;
+            font-weight: 400;
+            text-align: center;
+            color: #6e6e73;
+            margin-bottom: 36px;
+            line-height: 1.4;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            font-size: 17px;
+            font-weight: 500;
+            color: #86868b;
+            pointer-events: none;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 2;
+        }
+
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: -8px;
+            right: 16px;
+            font-size: 13px;
+            color: #007aff;
+            background: rgba(255,255,255,1);
+            padding: 0 8px;
+            border-radius: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 20px 20px 20px 60px;
+            border: 2px solid #e5e5e7;
+            border-radius: 12px;
+            font-size: 17px;
+            background: rgba(255,255,255,0.8);
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            font-weight: 500;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #007aff;
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+            background: rgba(255,255,255,1);
+        }
+
+        .input-group input::placeholder {
+            color: transparent;
+        }
+
+        /* Apple-style Select */
+        .select-wrapper {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .select-wrapper select {
+            width: 100%;
+            padding: 20px 20px 20px 60px;
+            border: 2px solid #e5e5e7;
+            border-radius: 12px;
+            font-size: 17px;
+            background: rgba(255,255,255,0.8) url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236e6e73' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") no-repeat;
+            background-position: left 20px center;
+            background-size: 16px;
+            appearance: none;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            direction: rtl;
+        }
+
+        .select-wrapper select:focus {
+            outline: none;
+            border-color: #007aff;
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+            background: rgba(255,255,255,1);
+        }
+
+        .select-wrapper label {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            font-size: 17px;
+            font-weight: 500;
+            color: #86868b;
+            pointer-events: none;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 2;
+        }
+
+        .select-wrapper select:focus + label,
+        .select-wrapper select:not([size]):invalid + label {
+            top: -8px;
+            right: 16px;
+            font-size: 13px;
+            color: #007aff;
+            background: rgba(255,255,255,1);
+            padding: 0 8px;
+            border-radius: 8px;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #007aff, #5856d6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            margin-bottom: 24px;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 14px rgba(0, 122, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(0, 122, 255, 0.5);
+        }
+
+        .auth-btn:active {
+            transform: translateY(0);
+        }
+
+        .toggle-auth {
+            text-align: center;
+            color: #007aff;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 17px;
+            padding: 12px;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-auth:hover {
+            color: #5856d6;
+        }
+
+        /* Rest of styles */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .plan-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+
+        .plan-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .plan-amount {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .plan-profit {
+            color: #28a745;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .invest-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .invest-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(40, 167, 69, 0.4);
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .main-content.show {
+            display: block;
+        }
+
+        .hero {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 60px 40px;
+            margin-bottom: 50px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+
+        /* Toast Styles */
+        #toast {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #34c759, #30d158);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 20px 40px rgba(52, 199, 89, 0.4);
+            z-index: 3000;
+            display: none;
+            font-size: 16px;
+            animation: toastSlideIn 0.4s ease-out;
+        }
+
+        @keyframes toastSlideIn {
+            from { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Apple-style Auth Overlay -->
+    <div id="authOverlay" class="auth-overlay">
+        <div id="authModal" class="auth-modal">
+            <h2 id="authTitle" class="auth-title">تسجيل الدخول</h2>
+            <p class="auth-subtitle" id="authSubtitle">الدخول إلى حسابك الاستثماري</p>
+            
+            <form id="authForm">
+                <div class="input-group">
+                    <input type="email" id="email" placeholder=" " required>
+                    <label>البريد الإلكتروني</label>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="password" placeholder=" " required>
+                    <label>كلمة المرور</label>
+                </div>
+                
+                <div class="input-group">
+                    <input type="text" id="name" placeholder=" " required>
+                    <label>الاسم الكامل</label>
+                </div>
+                
+                <div class="select-wrapper">
+                    <select id="country" required>
+                        <option value="" disabled selected>اختر بلدك</option>
+                        <!-- أوروبا -->
+                        <option value="المملكة المتحدة">🇬🇧 المملكة المتحدة</option>
+                        <option value="ألمانيا">🇩🇪 ألمانيا</option>
+                        <option value="فرنسا">🇫🇷 فرنسا</option>
+                        <option value="إيطاليا">🇮🇹 إيطاليا</option>
+                        <option value="إسبانيا">🇪🇸 إسبانيا</option>
+                        <option value="هولندا">🇳🇱 هولندا</option>
+                        <option value="بلجيكا">🇧🇪 بلجيكا</option>
+                        <option value="السويد">🇸🇪 السويد</option>
+                        <option value="النرويج">🇳🇴 النرويج</option>
+                        <option value="الدنمارك">🇩🇰 الدنمارك</option>
+                        <option value="فنلندا">🇫🇮 فنلندا</option>
+                        <option value="سويسرا">🇨🇭 سويسرا</option>
+                        <option value="النمسا">🇦🇹 النمسا</option>
+                        <option value="البرتغال">🇵🇹 البرتغال</option>
+                        <option value="اليونان">🇬🇷 اليونان</option>
+                        <option value="بولندا">🇵🇱 بولندا</option>
+                        <option value="التشيك">🇨🇿 التشيك</option>
+                        <option value="المجر">🇭🇺 المجر</option>
+                        <option value="رومانيا">🇷🇴 رومانيا</option>
+                        <option value="بلغاريا">🇧🇬 بلغاريا</option>
+                        <option value="كرواتيا">🇭🇷 كرواتيا</option>
+                        <option value="صربيا">🇷🇸 صربيا</option>
+                        <option value="سلوفاكيا">🇸🇰 سلوفاكيا</option>
+                        <option value="سلوفينيا">🇸🇮 سلوفينيا</option>
+                        <option value="أيرلندا">🇮🇪 أيرلندا</option>
+                        <option value="لاتفيا">🇱🇻 لاتفيا</option>
+                        <option value="ليتوانيا">🇱🇹 ليتوانيا</option>
+                        <option value="إستونيا">🇪🇪 إستونيا</option>
+                        
+                        <!-- الشرق الأوسط -->
+                        <option value="السعودية">🇸🇦 السعودية</option>
+                        <option value="الإمارات">🇦🇪 الإمارات العربية المتحدة</option>
+                        <option value="قطر">🇶🇦 قطر</option>
+                        <option value="الكويت">🇰🇼 الكويت</option>
+                        <option value="البحرين">🇧🇭 البحرين</option>
+                        <option value="عمان">🇴🇲 عُمان</option>
+                        <option value="مصر">🇪🇬 مصر</option>
+                        <option value="الأردن">🇯🇴 الأردن</option>
+                        <option value="لبنان">🇱🇧 لبنان</option>
+                        <option value="العراق">🇮🇶 العراق</option>
+                        <option value="سوريا">🇸🇾 سوريا</option>
+                        <option value="فلسطين">🇵🇸 فلسطين</option>
+                        <option value="اليمن">🇾🇪 اليمن</option>
+                        <option value="تركيا">🇹🇷 تركيا</option>
+                        <option value="إيران">🇮🇷 إيران</option>
+                    </select>
+                    <label>البلد</label>
+                </div>
+                
+                <button type="submit" id="authBtn" class="auth-btn">تسجيل الدخول</button>
+            </form>
+            
+            <div id="toggleAuth" class="toggle-auth">
+                ليس لديك حساب؟ <span style="font-weight: 700;">إنشاء حساب جديد</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <!-- Main Content -->
+    <div class="container main-content" id="mainContent" style="display: none;">
+        <div class="header">
+            <div class="logo">Global Invest Pro</div>
+        </div>
+        <div class="hero">
+            <h1>مرحباً بك في المستقبل</h1>
+            <p>استثمر بذكاء واحصل على عوائد مضمونة يومياً</p>
+        </div>
+        <div id="plansGrid" class="plans-grid">
+            <!-- Plans will be populated -->
+        </div>
+    </div>
+
+    <script>
+        // Apple-style floating labels
+        document.querySelectorAll('.input-group input, .select-wrapper select').forEach(input => {
+            const label = input.parentNode.querySelector('label');
+            
+            input.addEventListener('focus', () => {
+                label.style.color = '#007aff';
+                label.style.top = '-8px';
+                label.style.right = '16px';
+                label.style.fontSize = '13px';
+            });
+            
+            input.addEventListener('blur', () => {
+                if (!input.value) {
+                    label.style.color = '#86868b';
+                    label.style.top = '18px';
+                    label.style.right = '20px';
+                    label.style.fontSize = '17px';
+                }
+            });
+        });
+
+        // Auth functionality
+        const authOverlay = document.getElementById('authOverlay');
+        const authForm = document.getElementById('authForm');
+        const authBtn = document.getElementById('authBtn');
+        const toggleAuth = document.getElementById('toggleAuth');
+        const authTitle = document.getElementById('authTitle');
+        const authSubtitle = document.getElementById('authSubtitle');
+
+        let isLogin = true;
+
+        toggleAuth.addEventListener('click', () => {
+            isLogin = !isLogin;
+            if (isLogin) {
+                authTitle.textContent = 'تسجيل الدخول';
+                authSubtitle.textContent = 'الدخول إلى حسابك الاستثماري';
+                authBtn.textContent = 'تسجيل الدخول';
+                toggleAuth.innerHTML = 'ليس لديك حساب؟ <span style="font-weight: 700;">إنشاء حساب جديد</span>';
+            } else {
+                authTitle.textContent = 'إنشاء حساب';
+                authSubtitle.textContent = 'ابدأ رحلتك الاستثمارية معنا';
+                authBtn.textContent = 'إنشاء حساب';
+                toggleAuth.innerHTML = 'لديك حساب بالفعل؟ <span style="font-weight: 700;">تسجيل الدخول</span>';
+            }
+        });
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            const country = document.getElementById('country').value;
+
+            if (!email || !password || !name || !country) {
+                showToast('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            console.log('Auth submitted:', { email, name, country, isLogin });
+            showToast(isLogin ? 'تم تسجيل الدخول بنجاح' : 'تم إنشاء الحساب بنجاح');
+            
+            setTimeout(() => {
+                authOverlay.style.display = 'none';
+            }, 1500);
+        });
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Smooth animations
+        document.querySelectorAll('.input-group, .select-wrapper').forEach(group => {
+            group.addEventListener('mouseenter', () => {
+                if (!group.querySelector('input:focus, select:focus')) {
+                    group.style.transform = 'scale(1.02)';
+                }
+            });
+            group.addEventListener('mouseleave', () => {
+                group.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
